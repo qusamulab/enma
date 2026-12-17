@@ -6,6 +6,7 @@
 src/enma/
 ├── cli.py                 # 引数と処理の振り分け
 ├── core/                  # 接続、OS判定、登録表、スクリプト準備
+│   └── files.py           # JSON・HTML レポートの保存
 ├── dump.py / mem.py       # 共通のランタイム操作
 ├── ue4.py                 # Android向けUE4実行処理
 ├── frida_server.py        # Android向けsetup
@@ -18,10 +19,12 @@ src/enma/
 │   ├── events.py          # 通信・ストレージ・アプリ情報
 │   └── ue4.py             # UE4のオフライン解析
 ├── report/
-│   ├── __init__.py        # generate_html() / render_report()
+│   ├── __init__.py        # 公開 API、render_report() の入出力
+│   ├── html.py            # generate_html() とページ構成
+│   ├── summary.py         # 集計に使う固定ラベルと件数の抽出
 │   ├── components.py      # 共通HTML部品
 │   ├── sections.py        # セクション描画と登録表
-│   └── assets/            # レポート用CSS・JS
+│   └── assets/            # レポート用 CSS
 └── agents/                # 対象アプリ内で実行するJS
     ├── _runtime.js        # 共通Frida API互換処理
     └── ios/               # iOS固有エージェント
@@ -30,6 +33,11 @@ src/enma/
 公開エントリーポイントは `enma.analyze.analyze_dump` と
 `enma.report.generate_html` / `render_report` のままです。
 配置変更の理由と依存方向は [構成とデータの流れ](architecture.md) を参照してください。
+
+集計版は `generate_html(report, path, summary_only=True)` または
+`render_report(dump_dir, summary_only=True)` で生成できます。
+集計項目を追加するときは、固定ラベルと非負の整数だけを出力し、
+パスや自由記述の変更で集計版が変わらないことを `tests/report/` で検証してください。
 
 ## 検証
 

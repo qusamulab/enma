@@ -9,7 +9,8 @@ CLI
  │                                 ↓ messages
  │                              dump directory
  ├─ analyze → binaries / events / ue4 → report.json
- └─ report → sections / components / assets → report.html
+ └─ report → summary ┬─ counts only → report-summary.html
+                    └─ add details → report.html
 ```
 
 ## Responsibilities
@@ -17,6 +18,7 @@ CLI
 | Location | Responsibility |
 |---|---|
 | `cli.py` | Argument parsing and lazy imports; no device connections or analysis logic |
+| `core/files.py` | Write JSON and HTML reports to a temporary file and replace the destination on success |
 | `core/platforms.py` | Android/iOS detection and explicit overrides for Gadget |
 | `core/agents.py` | Single registry of agent names, categories, and supported platforms |
 | `core/scripts.py` | Frida 17 Java/Objective-C bridges and shared JavaScript bootstrap |
@@ -24,7 +26,7 @@ CLI
 | `dump.py` / `mem.py` / `ue4.py` | Runtime operations |
 | `frida_server.py` / `repack.py` | Android server deployment and APK processing |
 | `analyze/` | Analysis of collected files without device or Frida dependencies |
-| `report/` | HTML generation, with CSS/JavaScript under `assets/` |
+| `report/` | Count selection and HTML generation, with CSS under `assets/` |
 | `agents/` | JavaScript executing inside the target process, separately from Python |
 
 Dependencies flow from `CLI → features → core`. The core layer does not import the CLI or feature modules.
@@ -62,5 +64,7 @@ They are not part of the default `dump` agent set.
 UE4 artifact analysis lives in `analyze/ue4.py`, so it does not require a device connection.
 Steps that require missing optional external tools are skipped.
 
-`generate_html()` dispatches each result key to a section renderer.
-Unknown keys use a generic JSON view. CSS and JavaScript are embedded in a single HTML file.
+`generate_html()` uses the fixed labels and counts returned by `summary_counts()`.
+With `summary_only=True`, it omits the directory name and skips all section renderers.
+The full report adds details for each result key, using a generic JSON view for unknown keys.
+Both pages embed their CSS. Expandable sections use native HTML `details` and `summary` elements.

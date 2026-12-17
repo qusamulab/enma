@@ -8,6 +8,7 @@
 | ファイル | 内容 |
 |---|---|
 | `report.html` | `report` が生成する閲覧用 HTML |
+| `report-summary.html` | `report --summary-only` が生成する件数だけの HTML |
 | `report.json` | `analyze` が生成する解析結果 |
 | `ios_app.json` | iOS の Bundle ID、バージョン、モジュール一覧 |
 | `http_traffic.json` | HTTP 観測結果。iOS は URL・メソッドのみ |
@@ -15,6 +16,11 @@
 
 `analyze DIR` を実行してから `report DIR` を実行します。
 任意の出力先は [コマンド一覧](subcommands.md) を参照してください。
+
+通常の HTML や JSON には機密情報が含まれることがあります。
+macOS・Linux では、上記のレポート 3 ファイルは所有者だけが読み書きできる権限で保存します。
+リポジトリ直下の `dump/` は Git の管理対象から除外しています。出力先を変えた場合は、
+コミットに収集データが含まれていないか確認してください。
 
 ## バイナリとゲーム資産
 
