@@ -38,6 +38,9 @@ uv run enma report ./dump
 # ./dump/report.html をブラウザーで開く
 ```
 
+件数だけを共有する場合は `uv run enma report ./dump --summary-only` を実行します。
+パスやアプリ名、イベントの詳細を含まない `./dump/report-summary.html` を別途生成します。
+
 OS は自動判定します。`-t` を省略すると、その OS に対応する全エージェントを実行します。
 iOS の HTTP 収集は NSURLSession の URL・メソッドが対象で、本文・レスポンスは含みません。
 DEX、APK リパック、UE4 などは Android 専用です。iOS 実機での検証は別途必要です。

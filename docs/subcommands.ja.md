@@ -60,11 +60,20 @@ uv run enma analyze ./dump -o ./analysis.json
 
 ```bash
 uv run enma report ./dump
+uv run enma report ./dump --summary-only
 uv run enma report ./dump --json ./analysis.json -o ./report.html
 ```
 
-既定では `./dump/report.json` を読み、`./dump/report.html` に出力します。
-CSS・JavaScript は HTML に含まれるため、単一ファイルで閲覧できます。
+既定では `./dump/report.json` を読み、詳細を含む `./dump/report.html` を生成します。
+見出しを選択すると詳細を開閉できます。どちらのレポートも単一の HTML ファイルで、オフラインで閲覧できます。
+
+件数だけを共有する場合は `--summary-only` を指定します。
+既定の出力先は `./dump/report-summary.html` です。パス、アプリ名、ホスト名、イベントの詳細、
+独自に追加した項目は含みません。記録された 0 件は表示し、件数が未記録の項目は省略します。
+件数自体を共有してよいか確認してから、このファイルだけを渡してください。
+
+どちらも `--json` で入力、`-o` で出力先を変更できます。既存の出力ファイルは置き換えます。
+入力 JSON と同じファイルやシンボリックリンクは出力先に指定できません。
 
 ## memscan — メモリ値の検索
 

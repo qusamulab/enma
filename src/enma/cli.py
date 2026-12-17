@@ -64,13 +64,24 @@ def run_repack(args: argparse.Namespace) -> None:
 def run_analyze(args: argparse.Namespace) -> None:
     from enma.analyze import analyze_dump
 
-    analyze_dump(dump_dir=args.dump_dir, output=args.output)
+    try:
+        analyze_dump(dump_dir=args.dump_dir, output=args.output)
+    except OSError as exc:
+        raise SystemExit(f"enma analyze: {exc}") from None
 
 
 def run_report(args: argparse.Namespace) -> None:
     from enma.report import render_report
 
-    render_report(dump_dir=args.dump_dir, report_json=args.json, output=args.output)
+    try:
+        render_report(
+            dump_dir=args.dump_dir,
+            report_json=args.json,
+            output=args.output,
+            summary_only=args.summary_only,
+        )
+    except (OSError, ValueError) as exc:
+        raise SystemExit(f"enma report: {exc}") from None
 
 
 def run_unity(args: argparse.Namespace) -> None:
@@ -223,7 +234,12 @@ def _build_parser() -> argparse.ArgumentParser:
     p = sub.add_parser("report", help="Generate HTML report from report.json", parents=[verbose])
     p.add_argument("dump_dir", help="Path to dump directory containing report.json")
     p.add_argument("--json", default=None, help="Custom report.json path")
-    p.add_argument("-o", "--output", default=None, help="Output HTML path")
+    p.add_argument(
+        "--summary-only",
+        action="store_true",
+        help="Write only counts, omitting paths and details (default: report-summary.html)",
+    )
+    p.add_argument("-o", "--output", help="Override the output HTML path")
 
     # unity
     p = sub.add_parser(
