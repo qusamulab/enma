@@ -6,6 +6,13 @@ __pycache__/
 # C extensions
 *.so
 
+# Local reports and collected data. Keep src/enma/agents/dump/ tracked.
+/dump/
+/analysis.json
+/report.json
+/report.html
+/report-summary.html
+
 # Distribution / packaging
 .Python
 build/

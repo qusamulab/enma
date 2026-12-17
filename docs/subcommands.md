@@ -60,11 +60,20 @@ No device connection is needed. Steps that require missing optional tools are sk
 
 ```bash
 uv run enma report ./dump
+uv run enma report ./dump --summary-only
 uv run enma report ./dump --json ./analysis.json -o ./report.html
 ```
 
-Reads `./dump/report.json` and writes `./dump/report.html` by default.
-CSS and JavaScript are embedded, so the report is a single file.
+By default, enma reads `./dump/report.json` and writes the full report to `./dump/report.html`.
+Select a heading to expand or collapse its details. Both reports are single HTML files that work offline.
+
+Use `--summary-only` to write a separate `./dump/report-summary.html` with counts alone.
+It omits paths, app names, hosts, event details, and custom sections.
+It shows recorded zeros and skips missing counts.
+Check that the counts themselves are suitable for sharing and send only the summary file.
+
+Both modes accept `--json` for the input and `-o` for the destination. Existing output files are
+replaced. The destination cannot be the input JSON file or a symbolic link.
 
 ## memscan — Search memory
 

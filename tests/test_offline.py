@@ -17,9 +17,11 @@ from enma.report import render_report
 _build_parser()
 analyze_dump(sys.argv[1])
 render_report(sys.argv[1])
+render_report(sys.argv[1], summary_only=True)
 """
     result = subprocess.run(
         [sys.executable, "-c", source, str(tmp_path)], capture_output=True, text=True
     )
     assert result.returncode == 0, result.stderr
     assert (tmp_path / "report.html").is_file()
+    assert (tmp_path / "report-summary.html").is_file()

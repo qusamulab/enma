@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 from html import escape
 
-from enma.report.components import _badge, _kv_table, _section, _table, _ul
+from enma.report.components import _badge, _count_badge, _kv_table, _section, _table, _ul
 
 
 def _render_dex(data: dict) -> str:
@@ -27,7 +27,7 @@ def _render_il2cpp(data: dict) -> str:
     methods = data.get("methods", 0)
     fields = data.get("fields", 0)
     interesting = data.get("interesting_methods", [])
-    badge = _badge("info", f"{methods} methods")
+    badge = _count_badge("info", methods, "method")
     body = f"<p>Methods: {methods:,}  Fields: {fields:,}</p>"
     if interesting:
         rows = [
@@ -41,7 +41,7 @@ def _render_il2cpp(data: dict) -> str:
 
 def _render_jni(data: dict) -> str:
     total = data.get("total_mappings", 0)
-    badge = _badge("info", f"{total} mappings")
+    badge = _count_badge("info", total, "mapping")
     rows = [
         [mod, str(cnt)]
         for mod, cnt in sorted(data.get("by_module", {}).items(), key=lambda x: -x[1])
@@ -53,7 +53,8 @@ def _render_crypto(data: dict) -> str:
     hk = data.get("hook_keys") or {}
     total = hk.get("total", 0)
     badge = _badge("high" if total > 0 else "low", f"{total} keys hooked")
-    body = f"<p>Hook captures: {total}  Heap byte[] candidates: {data.get('heap_key_candidates', 0)}</p>"
+    candidates = escape(str(data.get("heap_key_candidates", 0)), quote=False)
+    body = f"<p>Hook captures: {total:,}  Heap byte[] candidates: {candidates}</p>"
     if hk.get("by_algorithm"):
         body += _kv_table(hk["by_algorithm"])
     return _section("Crypto Keys", badge, body, total > 0)
@@ -62,7 +63,7 @@ def _render_crypto(data: dict) -> str:
 def _render_tls(data: dict) -> str:
     conns = data.get("connections", 0)
     hosts = data.get("unique_hosts", [])
-    badge = _badge("info", f"{conns} connections")
+    badge = _count_badge("info", conns, "connection")
     body = f"<p>Unique hosts ({len(hosts)}):</p>" + _ul(hosts)
     return _section("TLS Connections", badge, body, conns > 0)
 
@@ -77,7 +78,7 @@ def _render_native_strings(data: dict) -> str:
 
 def _render_assets(data: dict) -> str:
     count = data.get("count", 0)
-    badge = _badge("info", f"{count} bundles")
+    badge = _count_badge("info", count, "bundle")
     body = f"<p>Total size: {data.get('total_bytes', 0) / 1024 / 1024:.1f} MB</p>"
     if data.get("files"):
         body += _ul(data["files"])
@@ -87,26 +88,26 @@ def _render_assets(data: dict) -> str:
 def _render_http(data: dict) -> str:
     reqs = data.get("requests", 0)
     hosts = data.get("unique_hosts", [])
-    badge = _badge("med" if reqs > 0 else "info", f"{reqs} requests")
+    badge = _count_badge("med" if reqs > 0 else "info", reqs, "request")
     body = f"<p>Unique hosts ({len(hosts)}):</p>" + _ul(hosts)
     return _section("HTTP Traffic", badge, body, reqs > 0)
 
 
 def _render_sqlite(data: dict) -> str:
     total = data.get("total_ops", 0)
-    badge = _badge("info", f"{total} ops")
+    badge = _count_badge("info", total, "op")
     return _section("SQLite", badge, _kv_table(data.get("by_op", {})), total > 0)
 
 
 def _render_binder(data: dict) -> str:
     total = data.get("total", 0)
-    badge = _badge("info", f"{total} events")
+    badge = _count_badge("info", total, "event")
     return _section("Binder / IPC", badge, _kv_table(data.get("by_type", {})), total > 0)
 
 
 def _render_coverage(data: dict) -> str:
     blocks = data.get("total_blocks", 0)
-    badge = _badge("info", f"{blocks} blocks")
+    badge = _count_badge("info", blocks, "block")
     body = f"<p>Total unique basic blocks: {blocks:,}</p>"
     if data.get("top_modules"):
         body += "<p><b>Top modules:</b></p>" + _kv_table(data["top_modules"])
@@ -116,14 +117,14 @@ def _render_coverage(data: dict) -> str:
 def _render_dlopen(data: dict) -> str:
     total = data.get("total_loads", 0)
     libs = data.get("unique_libs", [])
-    badge = _badge("info", f"{total} loads")
+    badge = _count_badge("info", total, "load")
     body = f"<p>Unique libraries ({len(libs)}):</p>" + _ul(libs)
     return _section("dlopen Monitor", badge, body, total > 0)
 
 
 def _render_protobuf(data: dict) -> str:
     total = data.get("total", 0)
-    badge = _badge("info", f"{total} messages")
+    badge = _count_badge("info", total, "message")
     return _section("Protobuf", badge, _kv_table(data.get("by_direction", {})), total > 0)
 
 
@@ -137,7 +138,7 @@ def _render_anti_tamper(data: dict) -> str:
 
 def _render_safetynet(data: dict) -> str:
     total = data.get("total", 0)
-    badge = _badge("high" if total > 0 else "low", f"{total} events")
+    badge = _count_badge("high" if total > 0 else "low", total, "event")
     return _section(
         "SafetyNet / Play Integrity", badge, _kv_table(data.get("by_type", {})), total > 0
     )
@@ -146,14 +147,14 @@ def _render_safetynet(data: dict) -> str:
 def _render_fileio(data: dict) -> str:
     total = data.get("total_ops", 0)
     paths = data.get("unique_paths", [])
-    badge = _badge("info", f"{total} ops")
+    badge = _count_badge("info", total, "op")
     body = f"<p>Unique paths ({len(paths)}):</p>" + _ul(paths)
     return _section("File I/O", badge, body, total > 0)
 
 
 def _render_mono(data: dict) -> str:
     count = data.get("count", 0)
-    badge = _badge("info", f"{count} DLLs")
+    badge = _count_badge("info", count, "DLL")
     body = _ul(data.get("files", []))
     return _section("Mono DLLs", badge, body)
 
@@ -172,7 +173,7 @@ def _render_ue4(data: dict) -> str:
         body += (
             f"<p>Objects: {sdk.get('total_objects', 0):,}  Names: {sdk.get('total_names', 0):,}  "
         )
-        body += f"Enums: {sdk.get('enums', 0)}  Structs: {sdk.get('structs', 0)}</p>"
+        body += f"Enums: {sdk.get('enums', 0):,}  Structs: {sdk.get('structs', 0):,}</p>"
         if sdk.get("class_names"):
             body += "<p><b>Classes (first 50):</b></p>"
             body += _ul(sdk["class_names"][:50])
@@ -206,10 +207,10 @@ def _render_ios_app(data: dict) -> str:
     body += _table(
         ["Module", "Path"], [[mod.get("name", "?"), mod.get("path", "?")] for mod in modules[:200]]
     )
-    return _section("iOS Application", _badge("info", f"{len(modules)} modules"), body, True)
+    return _section("iOS Application", _count_badge("info", len(modules), "module"), body, True)
 
 
-def _render_generic(title: str, data: dict) -> str:
+def _render_generic(title: str, data: object) -> str:
     body = (
         f"<pre>{escape(json.dumps(data, indent=2, ensure_ascii=False)[:4000], quote=False)}</pre>"
     )
@@ -237,3 +238,24 @@ _RENDERERS = {
     "mono": _render_mono,
     "ue4": _render_ue4,
 }
+
+_SKIP_KEYS = {"dump_dir", "tool_versions"}
+
+
+def render_sections(report: dict) -> str:
+    """Render full-report details in input order, including custom sections."""
+    sections = []
+    for key, data in report.items():
+        if key in _SKIP_KEYS:
+            continue
+        renderer = _RENDERERS.get(key)
+        if renderer is None:
+            sections.append(_render_generic(key.replace("_", " ").title(), data))
+            continue
+        if not isinstance(data, dict):
+            raise ValueError(f"Expected a JSON object for the '{key}' report section")
+        try:
+            sections.append(renderer(data))
+        except (AttributeError, TypeError, ValueError) as exc:
+            raise ValueError(f"Invalid data in the '{key}' report section") from exc
+    return "".join(sections)

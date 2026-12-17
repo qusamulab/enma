@@ -61,7 +61,6 @@ ignore = [
 known-first-party = ["enma"]
 
 [tool.ruff.lint.per-file-ignores]
-"src/enma/report/**/*.py" = ["E501"]
 # Fixture factories return callables/stubs whose precise types are noise.
 "tests/**/*.py" = ["ANN201", "ANN202"]
 

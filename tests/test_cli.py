@@ -51,7 +51,11 @@ def test_every_dispatch_target_is_callable() -> None:
             {"command": "repack", "apk": "a.apk", "arch": "x86_64", "keep_workdir": False},
         ),
         (["analyze", "/d"], {"command": "analyze", "dump_dir": "/d", "output": None}),
-        (["report", "/d", "--json", "r.json"], {"command": "report", "json": "r.json"}),
+        (
+            ["report", "/d", "--json", "r.json"],
+            {"command": "report", "json": "r.json", "summary_only": False},
+        ),
+        (["report", "/d", "--summary-only"], {"command": "report", "summary_only": True}),
         (["unity", "/d", "-o", "/out"], {"command": "unity", "output": "/out"}),
         (
             ["ue4", "com.x", "-t", "ue4_pak", "--extract-pak"],
