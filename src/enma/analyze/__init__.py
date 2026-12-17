@@ -31,6 +31,7 @@ from enma.analyze.events import (
 )
 from enma.analyze.helpers import _find, _run
 from enma.analyze.ue4 import analyze_ue4_dump as _analyze_ue4
+from enma.core.files import write_private_text
 
 logger = logging.getLogger(__name__)
 
@@ -76,5 +77,5 @@ def analyze_dump(dump_dir: str, output: str | None = None) -> None:
         fn(path, report)
 
     out_path = Path(output) if output else path / "report.json"
-    out_path.write_text(json.dumps(report, indent=2, ensure_ascii=False))
+    write_private_text(out_path, json.dumps(report, indent=2, ensure_ascii=False))
     logger.info("Report saved: %s", out_path)

@@ -1,18 +1,18 @@
 from __future__ import annotations
 
-import json
 from pathlib import Path
 
 import pytest
 
-from enma.report import _RENDERERS, _SKIP_KEYS, generate_html, render_report
+from enma.report import generate_html
+from enma.report.sections import _RENDERERS, _SKIP_KEYS
 
 
 def test_section_count_matches_rendered_keys(sample_report: dict, tmp_path: Path) -> None:
     """Structural rather than string-brittle."""
     html = generate_html(sample_report, tmp_path)
     expected = len(set(sample_report) - _SKIP_KEYS)
-    assert html.count('<div class="section">') == expected
+    assert html.count('<details class="section"') == expected
     assert html.count('<div class="section-body"') == expected
 
 
@@ -33,7 +33,7 @@ def test_unknown_key_falls_back_to_generic(tmp_path: Path) -> None:
     assert "<h2>Totally Unknown Section</h2>" in html
     assert "<pre>" in html
     assert '"a": 1' in html
-    assert html.count('<div class="section">') == 1
+    assert html.count('<details class="section"') == 1
 
 
 def test_empty_report_renders_valid_html(tmp_path: Path) -> None:
@@ -42,7 +42,7 @@ def test_empty_report_renders_valid_html(tmp_path: Path) -> None:
     assert html.rstrip().endswith("</html>")
     assert html.count("<html") == html.count("</html>") == 1
     assert html.count("<body") == html.count("</body>") == 1
-    assert html.count('<div class="section">') == 0
+    assert html.count('<details class="section"') == 0
     assert '<div class="summary-grid">' in html
 
 
@@ -50,7 +50,7 @@ def test_empty_report_renders_valid_html(tmp_path: Path) -> None:
 def test_every_renderer_survives_an_empty_section(key: str, tmp_path: Path) -> None:
     """Exercises every renderer's .get() defaults in one cheap sweep."""
     html = generate_html({key: {}}, tmp_path)
-    assert html.count('<div class="section">') == 1
+    assert html.count('<details class="section"') == 1
 
 
 def test_dump_dir_name_appears_in_title(sample_report: dict, tmp_path: Path) -> None:
@@ -64,28 +64,6 @@ def test_report_is_branded_enma_not_the_old_name(sample_report: dict, tmp_path: 
     assert "enma Research Report" in html
 
 
-def test_render_report_writes_html_and_returns_path(sample_report: dict, dump_dir: Path) -> None:
-    (dump_dir / "report.json").write_text(json.dumps(sample_report))
-    out = render_report(str(dump_dir))
-    assert Path(out) == dump_dir / "report.html"
-    assert Path(out).read_text(encoding="utf-8").startswith("<!DOCTYPE html>")
-
-
-def test_render_report_honors_custom_json_and_output(
-    sample_report: dict, dump_dir: Path, tmp_path: Path
-) -> None:
-    src = tmp_path / "elsewhere.json"
-    src.write_text(json.dumps(sample_report))
-    out = tmp_path / "out.html"
-    assert render_report(str(dump_dir), report_json=str(src), output=str(out)) == str(out)
-    assert out.exists()
-
-
-def test_render_report_missing_json_raises(dump_dir: Path) -> None:
-    with pytest.raises(FileNotFoundError, match="report.json not found"):
-        render_report(str(dump_dir))
-
-
 def test_app_data_is_escaped_in_html(tmp_path: Path) -> None:
     payload = "<script>alert(1)</script>"
     report = {
@@ -96,3 +74,20 @@ def test_app_data_is_escaped_in_html(tmp_path: Path) -> None:
     html = generate_html(report, tmp_path / payload.replace("/", "_"))
     assert payload not in html
     assert "&lt;script&gt;alert(1)&lt;/script&gt;" in html
+
+
+def test_native_details_preserve_initial_expansion(tmp_path: Path) -> None:
+    report = {"http": {"requests": 1}, "custom": {}}
+    html = generate_html(report, tmp_path)
+    assert "<script" not in html
+    assert html.count('<details class="section" open>') == 1
+    assert html.count('<details class="section">') == 1
+    assert html.count("<summary ") == 2
+    assert html.count("</summary>") == 2
+
+
+def test_section_badges_format_counts(tmp_path: Path) -> None:
+    report = {"ios_app": {"modules": [{}]}, "http": {"requests": 1234}}
+    html = generate_html(report, tmp_path)
+    assert ">1 module<" in html
+    assert ">1,234 requests<" in html

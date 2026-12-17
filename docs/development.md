@@ -6,6 +6,7 @@
 src/enma/
 ├── cli.py                 # Argument parsing and dispatch
 ├── core/                  # Connections, platforms, registry, script preparation
+│   └── files.py           # JSON and HTML report output
 ├── dump.py / mem.py       # Shared runtime operations
 ├── ue4.py                 # Android UE4 runtime operations
 ├── frida_server.py        # Android setup
@@ -18,10 +19,12 @@ src/enma/
 │   ├── events.py          # Network, storage, app metadata
 │   └── ue4.py             # Offline UE4 analysis
 ├── report/
-│   ├── __init__.py        # generate_html() / render_report()
+│   ├── __init__.py        # Public API and render_report() file handling
+│   ├── html.py            # generate_html() and page layout
+│   ├── summary.py         # Fixed labels and count extraction
 │   ├── components.py      # Shared HTML components
 │   ├── sections.py        # Section renderers and registry
-│   └── assets/            # Report CSS and JavaScript
+│   └── assets/            # Report CSS
 └── agents/                # JavaScript executing inside the target app
     ├── _runtime.js        # Shared Frida API compatibility
     └── ios/               # iOS-specific agents
@@ -30,6 +33,10 @@ src/enma/
 Public entry points remain `enma.analyze.analyze_dump` and
 `enma.report.generate_html` / `render_report`.
 See [Architecture](architecture.md) for the component boundaries and dependency direction.
+
+Use `generate_html(report, path, summary_only=True)` or `render_report(dump_dir, summary_only=True)`
+for a counts-only report. When adding summary fields, use fixed labels and non-negative integers.
+Use `tests/report/` to verify that changing paths or free text leaves the summary unchanged.
 
 ## Validation
 

@@ -9,7 +9,8 @@ CLI
  │                                 ↓ メッセージ
  │                              収集ディレクトリ
  ├─ analyze → binaries / events / ue4 → report.json
- └─ report → sections / components / assets → report.html
+ └─ report → summary ┬─ 集計のみ → report-summary.html
+                    └─ 詳細を追加 → report.html
 ```
 
 ## 責務の分け方
@@ -17,6 +18,7 @@ CLI
 | 場所 | 責務 |
 |---|---|
 | `cli.py` | 引数と遅延インポート。Frida 接続や解析処理を置かない |
+| `core/files.py` | JSON・HTML レポートを一時ファイルに書き込み、完了後に出力先を置き換える |
 | `core/platforms.py` | Android／iOS の判定。Gadget 用の明示指定 |
 | `core/agents.py` | エージェント名・カテゴリ・対応 OS の唯一の登録表 |
 | `core/scripts.py` | Frida 17 用の Java／Objective-C ブリッジと共通 JS の組み込み |
@@ -24,7 +26,7 @@ CLI
 | `dump.py` / `mem.py` / `ue4.py` | ランタイム操作の実行 |
 | `frida_server.py` / `repack.py` | Android 専用のサーバー配置・APK 処理 |
 | `analyze/` | ファイルから解析結果を作る。端末・Frida に依存しない |
-| `report/` | 解析結果を HTML 化。CSS・JS は `assets/` に分離 |
+| `report/` | 件数の抽出と HTML 生成。CSS は `assets/` に分離 |
 | `agents/` | 対象プロセス内で動く JS。Python のファイルとは別の実行環境 |
 
 依存方向は `CLI → 機能 → core` です。`core` は CLI や機能をインポートしません。
@@ -62,5 +64,7 @@ send({ event: "json", name: "result.json", data: { key: "value" } });
 UE4 の解析も `analyze/ue4.py` に分離されているため、解析のために端末へ接続しません。
 任意の外部ツールが未導入の場合は、その処理をスキップします。
 
-`generate_html()` は結果のキーに対応するセクションを描画します。
-未知のキーは汎用 JSON 表示になり、CSS・JS を埋め込んだ単一の HTML ファイルを出力します。
+`generate_html()` は `summary_counts()` が返す固定ラベルと件数を使います。
+`summary_only=True` の場合はディレクトリ名を含めず、詳細の描画処理も呼びません。
+通常版は結果のキーに応じて詳細を追加し、未知のキーは汎用 JSON として表示します。
+どちらも CSS を埋め込み、詳細の開閉には HTML 標準の `details` と `summary` を使います。

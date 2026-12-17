@@ -10,6 +10,11 @@ def _badge(level: str, text: str) -> str:
     return f'<span class="badge {escape(level)}">{escape(text, quote=False)}</span>'
 
 
+def _count_badge(level: str, count: int, unit: str) -> str:
+    suffix = "" if count == 1 else "s"
+    return _badge(level, f"{count:,} {unit}{suffix}")
+
+
 def _table(headers: list[str], rows: list[list[str]]) -> str:
     ths = "".join(f"<th>{escape(h, quote=False)}</th>" for h in headers)
     trs = "".join(
@@ -32,12 +37,12 @@ def _ul(items: list) -> str:
 
 
 def _section(title: str, badge_html: str, body_html: str, auto_open: bool = False) -> str:
-    open_attr = ' data-open="1"' if auto_open else ""
+    open_attr = " open" if auto_open else ""
     return textwrap.dedent(f"""
-    <div class="section">
-      <div class="section-header">
+    <details class="section"{open_attr}>
+      <summary class="section-header">
         <h2>{escape(title, quote=False)}</h2>{badge_html}
-      </div>
-      <div class="section-body"{open_attr}>{body_html}</div>
-    </div>
+      </summary>
+      <div class="section-body">{body_html}</div>
+    </details>
     """)

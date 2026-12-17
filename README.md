@@ -41,6 +41,9 @@ uv run enma report ./dump
 # Open ./dump/report.html in a browser
 ```
 
+To share counts alone, run `uv run enma report ./dump --summary-only`.
+This writes `./dump/report-summary.html` without paths, app names, or event details.
+
 The OS is detected automatically. Omitting `-t` runs all agents supported on that OS.
 iOS HTTP collection captures NSURLSession URLs and methods, without bodies or responses.
 DEX, APK repacking, and UE4 support are Android-only. iOS behavior still needs device testing.
