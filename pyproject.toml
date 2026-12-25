@@ -25,7 +25,7 @@ packages = ["src/enma"]
 dev = [
     "pre-commit>=4.7.0",
     "pytest>=9.2.0",
-    "ruff>=0.17.4",
+    "ruff>=0.17.8",
     "UnityPy>=1.10.0",
 ]
 docs = [
