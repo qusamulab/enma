@@ -9,8 +9,8 @@ from types import ModuleType
 
 import pytest
 
-from enma import unity
-from enma.unity import extract_bundles
+from enma.commands import unity
+from enma.commands.unity import extract_bundles
 
 
 @pytest.fixture

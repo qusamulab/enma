@@ -24,25 +24,25 @@ logger = logging.getLogger(__name__)
 
 
 def run_dump(args: argparse.Namespace) -> None:
-    from enma.dump import run_dump as _run
+    from enma.commands.dump import run_dump as _run
 
     _run(args)
 
 
 def list_apps(args: argparse.Namespace) -> None:
-    from enma.dump import list_apps as _run
+    from enma.commands.dump import list_apps as _run
 
     _run(args)
 
 
 def run_setup(args: argparse.Namespace) -> None:
-    from enma.frida_server import setup_frida_server
+    from enma.commands.frida_server import setup_frida_server
 
     setup_frida_server(serial=args.serial, force=args.force)
 
 
 def run_repack(args: argparse.Namespace) -> None:
-    from enma.repack import repack_apk
+    from enma.commands.repack import repack_apk
 
     repack_apk(
         apk_path=args.apk, output_apk=args.output, arch=args.arch, keep_workdir=args.keep_workdir
@@ -73,25 +73,25 @@ def run_report(args: argparse.Namespace) -> None:
 
 
 def run_unity(args: argparse.Namespace) -> None:
-    from enma.unity import extract_bundles
+    from enma.commands.unity import extract_bundles
 
     extract_bundles(dump_dir=args.dump_dir, output_dir=args.output)
 
 
 def run_ue4(args: argparse.Namespace) -> None:
-    from enma.ue4 import run_ue4 as _run
+    from enma.commands.ue4 import run_ue4 as _run
 
     _run(args)
 
 
 def run_memscan(args: argparse.Namespace) -> None:
-    from enma.mem import run_memscan as _run
+    from enma.commands.mem import run_memscan as _run
 
     _run(args)
 
 
 def run_mempatch(args: argparse.Namespace) -> None:
-    from enma.mem import run_mempatch as _run
+    from enma.commands.mem import run_mempatch as _run
 
     _run(args)
 

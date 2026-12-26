@@ -1,7 +1,7 @@
 """Value and filter types shared by the ``mempatch`` parser and the ``memscan`` REPL.
 
 Kept in ``core`` so ``cli`` can reference it when building ``--help`` without
-importing the frida-dependent ``enma.mem`` module.
+importing the frida-dependent ``enma.commands.mem`` module.
 """
 
 from __future__ import annotations

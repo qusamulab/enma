@@ -7,11 +7,12 @@ src/enma/
 ├── cli.py                 # 引数と処理の振り分け
 ├── core/                  # 接続、OS判定、登録表、スクリプト準備
 │   └── files.py           # JSON・HTML レポートの保存
-├── dump.py / mem.py       # 共通のランタイム操作
-├── ue4.py                 # Android向けUE4実行処理
-├── frida_server.py        # Android向けsetup
-├── repack.py              # Android APKへのGadget組み込み
-├── unity.py               # オフラインAssetBundle展開
+├── commands/              # CLI が振り分けるサブコマンド実装
+│   ├── dump.py / mem.py   # 共通のランタイム操作
+│   ├── ue4.py             # Android向けUE4実行処理
+│   ├── frida_server.py    # Android向けsetup
+│   ├── repack.py          # Android APKへのGadget組み込み
+│   └── unity.py           # オフラインAssetBundle展開
 ├── analyze/
 │   ├── __init__.py        # analyze_dump() と解析順序
 │   ├── helpers.py         # JSON・集計・外部ツール
