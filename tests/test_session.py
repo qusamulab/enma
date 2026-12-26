@@ -7,7 +7,7 @@ from unittest.mock import Mock
 import frida
 import pytest
 
-from enma import mem
+from enma.commands import mem
 from enma.core import session
 from enma.core.platforms import Platform
 

@@ -12,7 +12,7 @@ from typing import Any
 
 import pytest
 
-from enma import dump
+from enma.commands import dump
 from enma.core.platforms import Platform
 
 

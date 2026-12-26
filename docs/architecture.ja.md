@@ -23,8 +23,7 @@ CLI
 | `core/agents.py` | エージェント名・カテゴリ・対応 OS の唯一の登録表 |
 | `core/scripts.py` | Frida 17 用の Java／Objective-C ブリッジと共通 JS の組み込み |
 | `core/session.py` | USB／TCP 接続、アタッチ、スクリプト読み込み、終了時の保存 |
-| `dump.py` / `mem.py` / `ue4.py` | ランタイム操作の実行 |
-| `frida_server.py` / `repack.py` | Android 専用のサーバー配置・APK 処理 |
+| `commands/` | CLI が振り分けるサブコマンド実装（`dump`・`mem`・`ue4`・`unity`・`repack`・`frida_server`） |
 | `analyze/` | ファイルから解析結果を作る。端末・Frida に依存しない |
 | `report/` | 件数の抽出と HTML 生成。CSS は `assets/` に分離 |
 | `agents/` | 対象プロセス内で動く JS。Python のファイルとは別の実行環境 |

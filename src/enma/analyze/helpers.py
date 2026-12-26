@@ -42,3 +42,8 @@ def _count_by(data: list, key: str) -> dict:
         k = entry.get(key, "?")
         tally[k] = tally.get(k, 0) + 1
     return tally
+
+
+def _top(tally: dict, n: int) -> dict:
+    """Return the *n* highest-count entries of *tally*, largest first."""
+    return dict(sorted(tally.items(), key=lambda kv: -kv[1])[:n])

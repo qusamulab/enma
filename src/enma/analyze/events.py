@@ -6,7 +6,7 @@ import logging
 from pathlib import Path
 from urllib.parse import urlparse
 
-from enma.analyze.helpers import _count_by, _load_json
+from enma.analyze.helpers import _count_by, _load_json, _top
 
 logger = logging.getLogger(__name__)
 
@@ -22,11 +22,7 @@ def _analyze_jni(dump_dir: Path, report: dict) -> None:
     if data is None:
         return
 
-    modules: dict = {}
-    for entry in data:
-        mod = entry.get("module", "?")
-        modules[mod] = modules.get(mod, 0) + 1
-
+    modules = _count_by(data, "module")
     report["jni"] = {"total_mappings": len(data), "by_module": modules}
     logger.info("JNI: %d mappings across %d module(s)", len(data), len(modules))
 
@@ -85,8 +81,10 @@ def _analyze_coverage(dump_dir: Path, report: dict) -> None:
     if data is None:
         return
     summary = data.get("summary", {})
-    top = dict(sorted(summary.items(), key=lambda x: -x[1])[:10])
-    report["coverage"] = {"total_blocks": data.get("totalBlocks", 0), "top_modules": top}
+    report["coverage"] = {
+        "total_blocks": data.get("totalBlocks", 0),
+        "top_modules": _top(summary, 10),
+    }
     logger.info("Coverage: %d unique basic blocks", data.get("totalBlocks", 0))
 
 

@@ -23,8 +23,7 @@ CLI
 | `core/agents.py` | Single registry of agent names, categories, and supported platforms |
 | `core/scripts.py` | Frida 17 Java/Objective-C bridges and shared JavaScript bootstrap |
 | `core/session.py` | USB/TCP connections, attachment, script loading, and flushing on shutdown |
-| `dump.py` / `mem.py` / `ue4.py` | Runtime operations |
-| `frida_server.py` / `repack.py` | Android server deployment and APK processing |
+| `commands/` | Per-subcommand handlers (`dump`, `mem`, `ue4`, `unity`, `repack`, `frida_server`) the CLI routes to |
 | `analyze/` | Analysis of collected files without device or Frida dependencies |
 | `report/` | Count selection and HTML generation, with CSS under `assets/` |
 | `agents/` | JavaScript executing inside the target process, separately from Python |

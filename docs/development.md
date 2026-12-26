@@ -7,11 +7,12 @@ src/enma/
 ├── cli.py                 # Argument parsing and dispatch
 ├── core/                  # Connections, platforms, registry, script preparation
 │   └── files.py           # JSON and HTML report output
-├── dump.py / mem.py       # Shared runtime operations
-├── ue4.py                 # Android UE4 runtime operations
-├── frida_server.py        # Android setup
-├── repack.py              # Android APK Gadget injection
-├── unity.py               # Offline AssetBundle extraction
+├── commands/              # Per-subcommand handlers the CLI routes to
+│   ├── dump.py / mem.py   # Shared runtime operations
+│   ├── ue4.py             # Android UE4 runtime operations
+│   ├── frida_server.py    # Android setup
+│   ├── repack.py          # Android APK Gadget injection
+│   └── unity.py           # Offline AssetBundle extraction
 ├── analyze/
 │   ├── __init__.py        # analyze_dump() and analyzer order
 │   ├── helpers.py         # JSON, counting, external tools

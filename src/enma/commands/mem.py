@@ -15,25 +15,11 @@ from typing import Any
 import frida
 
 from enma.core.agents import load_agent
+from enma.core.memory import FILTER_TYPES, SCAN_TYPES
 from enma.core.scripts import prepare_source
 from enma.core.session import connect
 
 logger = logging.getLogger(__name__)
-
-_SCAN_TYPES = (
-    "int8",
-    "int16",
-    "int32",
-    "int64",
-    "uint8",
-    "uint16",
-    "uint32",
-    "uint64",
-    "float",
-    "double",
-    "bytes",
-)
-_FILTER_TYPES = ("eq", "ne", "gt", "lt", "gte", "lte", "changed", "unchanged")
 
 
 def _start_agent(args: Any, name: str) -> tuple[frida.core.Session, Any]:
@@ -93,8 +79,8 @@ def run_memscan(args: Any) -> None:
                     print("Usage: scan <value> [type]")
                     continue
                 t = parts[2] if len(parts) > 2 else "int32"
-                if t not in _SCAN_TYPES:
-                    print(f"Unknown type. Choose from: {', '.join(_SCAN_TYPES)}")
+                if t not in SCAN_TYPES:
+                    print(f"Unknown type. Choose from: {', '.join(SCAN_TYPES)}")
                     continue
                 res = rpc.scan(parts[1], t)
                 if "error" in res:
@@ -107,8 +93,8 @@ def run_memscan(args: Any) -> None:
                     print("Usage: filter <value> [eq|ne|gt|lt|gte|lte|changed|unchanged]")
                     continue
                 ft = parts[2] if len(parts) > 2 else "eq"
-                if ft not in _FILTER_TYPES:
-                    print(f"Unknown filter. Choose from: {', '.join(_FILTER_TYPES)}")
+                if ft not in FILTER_TYPES:
+                    print(f"Unknown filter. Choose from: {', '.join(FILTER_TYPES)}")
                     continue
                 res = rpc.filter(parts[1], ft)
                 if "error" in res:
@@ -166,32 +152,31 @@ def run_mempatch(args: Any) -> None:
             session.detach()
 
 
+def _checked(res: dict) -> dict:
+    """Return the RPC result, or log its error and exit non-zero on failure."""
+    if "error" in res:
+        logger.error("%s", res["error"])
+        sys.exit(1)
+    return res
+
+
 def _patch(args: Any, rpc: Any) -> None:
     addr = args.addr
 
     if args.nop:
-        res = rpc.nop(addr, args.nop)
-        if "error" in res:
-            logger.error("%s", res["error"])
-            sys.exit(1)
+        res = _checked(rpc.nop(addr, args.nop))
         logger.info(
             "NOP x%d @ %s  (%d bytes, arch=%s)", args.nop, addr, res["bytesWritten"], res["arch"]
         )
 
     elif args.bytes:
-        res = rpc.write_bytes(addr, " ".join(args.bytes))
-        if "error" in res:
-            logger.error("%s", res["error"])
-            sys.exit(1)
+        res = _checked(rpc.write_bytes(addr, " ".join(args.bytes)))
         logger.info("Wrote %s bytes @ %s", res["bytes"], addr)
 
     elif args.value is not None:
         t = args.type or "int32"
         if args.freeze:
-            res = rpc.freeze(addr, t, args.value, args.interval)
-            if "error" in res:
-                logger.error("%s", res["error"])
-                sys.exit(1)
+            _checked(rpc.freeze(addr, t, args.value, args.interval))
             logger.info(
                 "Freezing %s = %s (%s) every %dms  (Ctrl+C to stop)",
                 addr,
@@ -207,16 +192,10 @@ def _patch(args: Any, rpc: Any) -> None:
                 print()
                 logger.info("Unfrozen.")
         else:
-            res = rpc.write(addr, t, args.value)
-            if "error" in res:
-                logger.error("%s", res["error"])
-                sys.exit(1)
+            res = _checked(rpc.write(addr, t, args.value))
             logger.info("Wrote %s (%s) @ %s", res["value"], t, addr)
 
     else:
         t = args.type or "int32"
-        res = rpc.read(addr, t, 1)
-        if "error" in res:
-            logger.error("%s", res["error"])
-            sys.exit(1)
+        res = _checked(rpc.read(addr, t, 1))
         print(f"  {res['addr']}  =  {res['value']}  ({t})")
