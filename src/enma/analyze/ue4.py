@@ -6,6 +6,8 @@ import json
 import logging
 from pathlib import Path
 
+from enma.analyze.helpers import _count_by, _top
+
 logger = logging.getLogger(__name__)
 
 
@@ -45,15 +47,10 @@ def analyze_ue4_dump(dump_dir: Path, report: dict) -> None:
         bp = json.loads(bp_file.read_text())
         total = bp.get("total", 0)
         entries = bp.get("entries", [])
-        func_counts: dict = {}
-        for e in entries:
-            k = e.get("func", "?")
-            func_counts[k] = func_counts.get(k, 0) + 1
-        top = dict(sorted(func_counts.items(), key=lambda x: -x[1])[:50])
         section["blueprint_trace"] = {
             "total_calls": total,
             "capped": bp.get("capped", False),
-            "top_functions": top,
+            "top_functions": _top(_count_by(entries, "func"), 50),
         }
         logger.info("UE4 Blueprint: %d call(s) traced", total)
 

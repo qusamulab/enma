@@ -15,21 +15,9 @@ import logging
 
 from enma.core import abi
 from enma.core.agents import DUMP_AGENTS, UE4_AGENTS
+from enma.core.memory import NUMERIC_TYPES
 
 logger = logging.getLogger(__name__)
-
-_PATCH_TYPES = (
-    "int8",
-    "int16",
-    "int32",
-    "int64",
-    "uint8",
-    "uint16",
-    "uint32",
-    "uint64",
-    "float",
-    "double",
-)
 
 
 # ── Subcommand handlers ───────────────────────────────────────────────────────
@@ -142,13 +130,19 @@ def _verbose_parser(short: bool = True) -> argparse.ArgumentParser:
     return p
 
 
-def _target_parser() -> argparse.ArgumentParser:
-    """Shared mobile target and connection options; see core.session.TargetArgs."""
+def _connection_parser() -> argparse.ArgumentParser:
+    """Mutually exclusive device-selection options shared by every connecting command."""
     p = argparse.ArgumentParser(add_help=False)
-    p.add_argument("target", help="Android package, iOS bundle identifier, process name or PID")
     connection = p.add_mutually_exclusive_group()
     connection.add_argument("-s", "--serial", help="Frida device ID (Android serial or iOS UDID)")
     connection.add_argument("--host", help="Remote frida-server / Gadget address (HOST[:PORT])")
+    return p
+
+
+def _target_parser() -> argparse.ArgumentParser:
+    """Shared mobile target and connection options; see core.session.TargetArgs."""
+    p = argparse.ArgumentParser(add_help=False, parents=[_connection_parser()])
+    p.add_argument("target", help="Android package, iOS bundle identifier, process name or PID")
     p.add_argument(
         "--platform",
         choices=["auto", "android", "ios"],
@@ -199,10 +193,11 @@ def _build_parser() -> argparse.ArgumentParser:
     )
 
     # list
-    p = sub.add_parser("list", help="List installed apps on device", parents=[verbose])
-    connection = p.add_mutually_exclusive_group()
-    connection.add_argument("-s", "--serial", help="Frida device ID (Android serial or iOS UDID)")
-    connection.add_argument("--host", help="Remote frida-server / Gadget address (HOST[:PORT])")
+    sub.add_parser(
+        "list",
+        help="List installed apps on device",
+        parents=[verbose, _connection_parser()],
+    )
 
     # setup
     p = sub.add_parser("setup", help="Deploy frida-server on Android via ADB", parents=[verbose])
@@ -295,7 +290,7 @@ def _build_parser() -> argparse.ArgumentParser:
         "-t",
         "--type",
         default="int32",
-        choices=list(_PATCH_TYPES),
+        choices=list(NUMERIC_TYPES),
         help="Value type (default: int32)",
     )
     p.add_argument("-v", "--value", default=None, help="Value to write")
